@@ -1,0 +1,32 @@
+services:
+  jobpilot:
+    build: .
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_PORT: "8080"
+      PB_URL: http://pocketbase:8090
+      PB_DATA_DIR: /pb/data
+      DEFAULT_AI_PROVIDER: ${DEFAULT_AI_PROVIDER:-openai}
+      DEFAULT_AI_MODEL: ${DEFAULT_AI_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ZAI_API_KEY: ${ZAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      pocketbase:
+        condition: service_started
+    restart: unless-stopped
+
+  pocketbase:
+    image: ghcr.io/pocketbase/pocketbase:latest
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - pb_data:/pb/data
+    command: serve --http="0.0.0.0:8090"
+    restart: unless-stopped
+
+volumes:
+  pb_data:
